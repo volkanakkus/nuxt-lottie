@@ -129,8 +129,8 @@ export default defineNuxtModule<ModuleOptions>({
       write: true,
       filename: "lottie-animations.ts",
       getContents: () => `
-        export const animations = import.meta.glob('${JSON.stringify(lottieFolder)}/**/*.json', { eager: true });
-        export const folderPath = ${JSON.stringify(lottieFolder)};
+        export const animations = import.meta.glob('${lottieFolder}/**/*.json', { eager: true });
+        export const folderPath = '${lottieFolder}';
         export const autoFolderCreation = ${shouldCreateFolder};
         export const defaults = ${JSON.stringify(options.defaults ?? {})};
       `,
