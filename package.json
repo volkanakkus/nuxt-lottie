@@ -26,13 +26,13 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/types.d.ts",
-      "import": "./dist/module.mjs",
-      "require": "./dist/module.cjs"
-    }
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    },
+    "./package.json": "./package.json"
   },
-  "main": "./dist/module.cjs",
-  "types": "./dist/types.d.ts",
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
   "files": [
     "dist",
     "types"
@@ -46,28 +46,28 @@
     "release:online": "npm run lint && npm run prepack && changelogen --release && npm publish && git push --follow-tags",
     "lint": "eslint .",
     "test": "vitest run",
-    "flush": "rm -rf .nuxt && rm -rf dist && npx nuxi cleanup && nuxt build && yarn dev:prepare",
-    "flush:all": "rm -rf node_modules && rm -rf playground/node_modules && yarn install && yarn flush && yarn dev",
+    "flush": "rm -rf .nuxt && rm -rf dist && npx nuxi cleanup && npx nuxi build playground && npm run dev:prepare",
+    "flush:all": "rm -rf node_modules && rm -rf playground/node_modules && npm install && npm run flush && npm run dev",
     "test:watch": "vitest watch"
   },
   "dependencies": {
-    "@nuxt/kit": "^3.16.1",
+    "@nuxt/kit": "^3.16.1 || ^4.0.0",
     "lottie-web": "^5.12.2"
   },
   "devDependencies": {
-    "@nuxt/devtools": "^2.3.0",
+    "@nuxt/devtools": "^2.7.0",
     "@nuxt/eslint": "1.2.0",
     "@nuxt/eslint-config": "^1.2.0",
-    "@nuxt/module-builder": "^0.8.4",
-    "@nuxt/schema": "^3.16.1",
-    "@nuxt/test-utils": "^3.17.2",
+    "@nuxt/module-builder": "^1.0.3",
+    "@nuxt/schema": "^3.16.1 || ^4.0.0",
+    "@nuxt/test-utils": "^4.1.0",
     "@types/node": "latest",
     "changelogen": "^0.6.1",
     "eslint": "^9.22.0",
-    "nuxi": "^3.23.1",
-    "nuxt": "^3.16.1",
-    "typescript": "~5.8.2",
-    "vitest": "^3.0.9",
-    "vue-tsc": "^2.2.8"
+    "nuxi": "^3.37.0",
+    "nuxt": "^3.16.1 || ^4.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.0",
+    "vue-tsc": "^3.1.2"
   }
 }

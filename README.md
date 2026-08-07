@@ -9,7 +9,7 @@
 
 Nuxt Lottie - Easily integrate Lottie animations into your Nuxt project.
 
-- Compatibility: `Nuxt >= 3`
+- Compatibility: `Nuxt >= 3` (Nuxt 4 ready)
 
 [✨ &nbsp;Release Notes](/CHANGELOG.md)
 

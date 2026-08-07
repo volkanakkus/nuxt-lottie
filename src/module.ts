@@ -82,7 +82,7 @@ export default defineNuxtModule<ModuleOptions>({
       lottieFolder = lottieFolder.slice(0, -1);
     }
 
-    const lottiePath = `${nuxt.options.srcDir}${options.lottieFolder}`;
+    const lottiePath = join(nuxt.options.srcDir, options.lottieFolder);
 
     // Only attempt folder creation if autoFolderCreation is enabled and we're in SSR mode
     if (shouldCreateFolder && isSSR) {
@@ -129,8 +129,8 @@ export default defineNuxtModule<ModuleOptions>({
       write: true,
       filename: "lottie-animations.ts",
       getContents: () => `
-        export const animations = import.meta.glob('${lottieFolder}/**/*.json', { eager: true });
-        export const folderPath = '${lottieFolder}';
+        export const animations = import.meta.glob('${JSON.stringify(lottieFolder)}/**/*.json', { eager: true });
+        export const folderPath = ${JSON.stringify(lottieFolder)};
         export const autoFolderCreation = ${shouldCreateFolder};
         export const defaults = ${JSON.stringify(options.defaults ?? {})};
       `,
