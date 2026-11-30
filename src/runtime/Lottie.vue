@@ -102,7 +102,10 @@ const props = defineProps({
   },
   rendererSettings: {
     type: Object as PropType<LottieProps["rendererSettings"]>,
-    default: () => ({}),
+    // a copy, so one instance can never mutate the shared module default
+    default: () => ({
+      ...((defaults as Partial<LottieProps>).rendererSettings ?? {}),
+    }),
   },
   assetsPath: {
     type: String as PropType<LottieProps["assetsPath"]>,

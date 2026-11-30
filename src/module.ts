@@ -24,6 +24,7 @@ export interface LottieDefaults {
   noMargin?: boolean;
   scale?: number;
   renderer?: string;
+  rendererSettings?: Record<string, any>;
   assetsPath?: string;
 }
 
