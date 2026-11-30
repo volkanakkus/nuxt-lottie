@@ -14,8 +14,8 @@ import {
   animations,
   folderPath,
   autoFolderCreation,
+  defaults,
 } from "#build/lottie-animations";
-
 import type { PropType } from "vue";
 
 import Lottie from "lottie-web/build/player/esm/lottie.min.js";
@@ -45,59 +45,60 @@ const props = defineProps({
   },
   loop: {
     type: [Boolean, Number] as PropType<LottieProps["loop"]>,
-    default: true,
+    default: (defaults as Partial<LottieProps>).loop ?? true,
   },
   autoplay: {
     type: Boolean as PropType<LottieProps["autoplay"]>,
-    default: true,
+    default: (defaults as Partial<LottieProps>).autoplay ?? true,
   },
   width: {
     type: [Number, String] as PropType<LottieProps["width"]>,
-    default: "100%",
+    default: (defaults as Partial<LottieProps>).width ?? "100%",
   },
   height: {
     type: [Number, String] as PropType<LottieProps["height"]>,
-    default: "100%",
+    default: (defaults as Partial<LottieProps>).height ?? "100%",
   },
   speed: {
     type: Number as PropType<LottieProps["speed"]>,
-    default: 1,
+    default: (defaults as Partial<LottieProps>).speed ?? 1,
   },
   delay: {
     type: Number as PropType<LottieProps["delay"]>,
-    default: 0,
+    default: (defaults as Partial<LottieProps>).delay ?? 0,
   },
   direction: {
     type: String as PropType<LottieProps["direction"]>,
-    default: "forward",
+    default: (defaults as Partial<LottieProps>).direction ?? "forward",
   },
   pauseOnHover: {
     type: Boolean as PropType<LottieProps["pauseOnHover"]>,
-    default: false,
+    default: (defaults as Partial<LottieProps>).pauseOnHover ?? false,
   },
   playOnHover: {
     type: Boolean as PropType<LottieProps["playOnHover"]>,
-    default: false,
+    default: (defaults as Partial<LottieProps>).playOnHover ?? false,
   },
   backgroundColor: {
     type: String as PropType<LottieProps["backgroundColor"]>,
-    default: "transparent",
+    default:
+      (defaults as Partial<LottieProps>).backgroundColor ?? "transparent",
   },
   pauseAnimation: {
     type: Boolean as PropType<LottieProps["pauseAnimation"]>,
-    default: false,
+    default: (defaults as Partial<LottieProps>).pauseAnimation ?? false,
   },
   noMargin: {
     type: Boolean as PropType<LottieProps["noMargin"]>,
-    default: false,
+    default: (defaults as Partial<LottieProps>).noMargin ?? false,
   },
   scale: {
     type: Number as PropType<LottieProps["scale"]>,
-    default: 1,
+    default: (defaults as Partial<LottieProps>).scale ?? 1,
   },
   renderer: {
     type: String as PropType<LottieProps["renderer"]>,
-    default: "svg",
+    default: (defaults as Partial<LottieProps>).renderer ?? "svg",
   },
   rendererSettings: {
     type: Object as PropType<LottieProps["rendererSettings"]>,
@@ -105,7 +106,7 @@ const props = defineProps({
   },
   assetsPath: {
     type: String as PropType<LottieProps["assetsPath"]>,
-    default: "",
+    default: (defaults as Partial<LottieProps>).assetsPath ?? "",
   },
 });
 
@@ -141,7 +142,7 @@ watchEffect(async () => {
     if (!lottieAnimationContainer.value) return;
     if (!isVite) {
       console.error(
-        "[Nuxt Lottie] You must use Vite to load animations by name"
+        "[Nuxt Lottie] You must use Vite to load animations by name",
       );
       return;
     }
@@ -156,19 +157,19 @@ watchEffect(async () => {
         // Check if autoFolderCreation is disabled and provide helpful error message
         if (!autoFolderCreation) {
           console.error(
-            `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json`
+            `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json`,
           );
           console.warn(
             `[Nuxt Lottie] Auto folder creation is disabled.
-Please ensure the folder exists at: ${folderPath}`
+Please ensure the folder exists at: ${folderPath}`,
           );
           console.warn(
-            `[Nuxt Lottie] Tip: You can enable auto folder creation by setting 'autoFolderCreation: true' in your nuxt.config.ts`
+            `[Nuxt Lottie] Tip: You can enable auto folder creation by setting 'autoFolderCreation: true' in your nuxt.config.ts`,
           );
         } else {
           console.error(
             `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json. 
-Please ensure the file exists in the correct location.`
+Please ensure the file exists in the correct location.`,
           );
         }
         return;
@@ -186,13 +187,13 @@ Please ensure the file exists in the correct location.`
         animationData = responseJSON;
       } catch (error) {
         console.error(
-          `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`
+          `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`,
         );
         return;
       }
     } else {
       console.error(
-        "[Nuxt Lottie] You must provide either name, data or link prop"
+        "[Nuxt Lottie] You must provide either name, data or link prop",
       );
       return;
     }
@@ -265,6 +266,8 @@ const loadLottie = () => {
 
   // actually load the animation
   lottieAnimation = Lottie.loadAnimation(lottieAnimationConfig);
+
+  if (!lottieAnimation) return;
 
   setTimeout(() => {
     // Respect pauseAnimation / playOnHover first
@@ -379,7 +382,7 @@ watch(
     // error if pauseAnimation is true and pauseOnHover is also true or playOnHover is also true
     if ((props.pauseOnHover || props.playOnHover) && props.pauseAnimation) {
       console.error(
-        "If you are using pauseAnimation prop for Vue3-Lottie, please remove the props pauseOnHover and playOnHover"
+        "If you are using pauseAnimation prop for Vue3-Lottie, please remove the props pauseOnHover and playOnHover",
       );
       return;
     }
@@ -392,7 +395,7 @@ watch(
         lottieAnimation.play();
       }
     }
-  }
+  },
 );
 
 // method to play the animation
@@ -464,7 +467,7 @@ const goToAndPlay = (frame: number, isFrame: boolean = true) => {
 
 const playSegments = (
   segments: AnimationSegment | AnimationSegment[],
-  forceFlag: boolean = false
+  forceFlag: boolean = false,
 ) => {
   //segments: array. Can contain 2 numeric values that will be used as first and last frame of the animation. Or can contain a sequence of arrays each with 2 numeric values.
   //forceFlag: boolean. If set to false, it will wait until the current segment is complete. If true, it will update values immediately.
