@@ -9,7 +9,7 @@
 
 Nuxt Lottie - Easily integrate Lottie animations into your Nuxt project.
 
-- Compatibility: `Nuxt >= 3` (Nuxt 4 ready)
+- Compatibility: `Nuxt 3`, `Nuxt 4` and `Nuxt 5` ready
 
 [✨ &nbsp;Release Notes](/CHANGELOG.md)
 
@@ -68,15 +68,29 @@ export default defineNuxtConfig({
 
 ### Verify Folder Structure
 
-After installation, ensure that the `assets/lottie` folder exists. If it doesn't, the module will automatically create it for you. You can change the folder path using the `lottieFolder` option in the `nuxt.config.ts` file.
+After installation, ensure that the `assets/lottie` folder exists inside your source directory (`srcDir`). If it doesn't, the module will automatically create it for you. You can change the folder path using the `lottieFolder` option in the `nuxt.config.ts` file.
 
 **Note:** If you're not going to use auto imports or prefer to manage folders manually, you can disable automatic folder creation by setting `autoFolderCreation: false` in your module options.
+
+Nuxt 3 (source files in the project root):
 
 ```
 your-project/
 ├── assets/
 │   └── lottie/
 │       └── README.md
+├── nuxt.config.ts
+└── ...
+```
+
+Nuxt 4 (source files in `app/`):
+
+```
+your-project/
+├── app/
+│   └── assets/
+│       └── lottie/
+│           └── README.md
 ├── nuxt.config.ts
 └── ...
 ```
@@ -141,7 +155,7 @@ import HelloJSON from "./hello.json";
 
 ## SSR Fallback Slot
 
-Because Lottie animations are client-only, the component renders nothing on the server by default. You can pass a `#fallback` slot to show a static placeholder during SSR and before hydration — no `<ClientOnly>` wrapper needed.
+Because Lottie animations are client-only, the component renders only an empty placeholder `<div>` on the server by default (it keeps the attributes you pass to `<Lottie>`, such as `class` and `style`). You can pass a `#fallback` slot to show a static placeholder during SSR and before hydration, no `<ClientOnly>` wrapper needed.
 
 ```vue
 <Lottie name="rocket">
@@ -151,7 +165,7 @@ Because Lottie animations are client-only, the component renders nothing on the 
 </Lottie>
 ```
 
-The fallback is replaced by the animation once the client takes over. If no `#fallback` slot is provided, the behaviour is identical to before.
+The fallback is replaced as soon as the component mounts on the client. With the `link` or `delay` props the animation appears a moment later, so the space stays empty in between. The fallback is server-rendered content, so it is not shown on client-side navigation or with `ssr: false`. If no `#fallback` slot is provided, the behaviour is identical to before.
 
 ## Programmatic Control
 
@@ -189,7 +203,7 @@ You can configure the module behavior in your `nuxt.config.ts` file:
 | Option             | Type    | Default Value    | Description                                                                                                                                                                                                           |
 | ------------------ | ------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | componentName      | String  | "Lottie"         | Customize the component name (e.g., set to "LottieAnimation" to use `<LottieAnimation>` instead of `<Lottie>`)                                                                                                        |
-| lottieFolder       | String  | "/assets/lottie" | Customize the Lottie folder path where animations are stored                                                                                                                                                          |
+| lottieFolder       | String  | "/assets/lottie" | Customize the Lottie folder path where animations are stored. The path is relative to your source directory (`srcDir`, which is `app/` in Nuxt 4); `assets/lottie`, `./assets/lottie`, `~/assets/lottie` and `/assets/lottie/` are all accepted |
 | autoFolderCreation | Boolean | true             | Automatically create the lottie folder if it doesn't exist. You can disable for client-only apps or manual folder management                                                                                          |
 | enableLogs         | Boolean | true             | Enable terminal logs from the module during development. Disable if you like silence.                                                                                                                                 |
 | defaults           | Object  | {}               | Set default prop values for every `<Lottie>` instance project-wide. Use the component’s **camelCase** prop keys (e.g. `pauseAnimation`, `pauseOnHover`, `rendererSettings`). Per-instance props always take priority. |
@@ -211,7 +225,7 @@ export default defineNuxtConfig({
 ```
 
 ```vue
-<!-- uses module defaults: loop=false, autoplay=false, renderer='canvas' -->
+<!-- uses module defaults: loop=false, autoplay=false -->
 <Lottie name="confetti" />
 
 <!-- overrides loop locally; other defaults still apply -->
@@ -228,7 +242,7 @@ export default defineNuxtConfig({
 | width             | Number or String  | "100%"        | Width of the lottie animation container (Numbers correspond to pixel values)                                       |
 | height            | Number or String  | "100%"        | Height of the lottie animation container (Numbers correspond to pixel values)                                      |
 | speed             | Number            | "1"           | Speed of the lottie animation                                                                                      |
-| direction         | String            | "forward"     | Animation play direction                                                                                           |
+| direction         | String            | "forward"     | Animation play direction: `"forward"`, `"reverse"` or `"alternate"`                                                |
 | loop              | Number or Boolean | true          | The number of instances that the lottie animation should run (true is infinite)                                    |
 | autoplay          | Boolean           | true          | Start animation on component load                                                                                  |
 | delay             | Number            | 0             | Delay the animation play state by some milliseconds                                                                |
@@ -241,6 +255,8 @@ export default defineNuxtConfig({
 | assets-path       | String            | ""            | URL to the image asset you need to use in your Lottie animation                                                    |
 | renderer          | String            | "svg"         | Set the renderer                                                                                                   |
 | renderer-settings | Object            | {}            | Options for if you want to use an existing canvas to draw (can be ignored on most cases)                           |
+
+Changing `speed`, `direction`, `pause-animation` or `play-on-hover` updates the running animation in place. Changing the source (`name`, `data`, `link`) or a loading option (`loop`, `autoplay`, `delay`, `renderer`, `renderer-settings`, `assets-path`, or switching `scale` to or from 1) reloads the animation.
 
 ## Events
 
@@ -303,10 +319,13 @@ npm run dev:prepare
 npm run dev
 
 # Build the playground
-npm run build
+npm run dev:build
 
-# Develop the docs
-npm run dev:docs
+# Lint
+npm run lint
+
+# Build the module
+npm run prepack
 ```
 
 ---
