@@ -489,13 +489,33 @@ watch(
   },
 );
 
+// Vue runs unmount hooks as soon as a leave transition starts, while the element
+// is still on screen. Destroying right away would empty the container in the
+// middle of a page or <Transition> fade, so wait until it has left the DOM.
+const destroyWhenDetached = (
+  animation: AnimationItem,
+  element: HTMLElement | undefined,
+  startedAt: number,
+) => {
+  if (!element || !element.isConnected || Date.now() - startedAt > 10000) {
+    animation.destroy();
+    return;
+  }
+  requestAnimationFrame(() =>
+    destroyWhenDetached(animation, element, startedAt),
+  );
+};
+
 // lottie-web keeps every loaded animation in its global render loop until it is
 // destroyed, so tear it down (and any pending delay) when the component goes away
 onBeforeUnmount(() => {
   loadId++;
   clearDelayTimer();
-  lottieAnimation?.destroy();
+  const animation = lottieAnimation;
   lottieAnimation = null;
+  if (animation) {
+    destroyWhenDetached(animation, lottieAnimationContainer.value, Date.now());
+  }
 });
 
 // method to play the animation
