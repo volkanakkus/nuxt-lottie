@@ -146,92 +146,119 @@ const isVite = (import.meta as any).env !== undefined;
 
 const allAnimations = animations as Record<string, { default: any }>;
 
-// Load the animation when it is mounted and whenever its source (name, data or
+// Resolves the animation data for the current source (name, data or link) and
+// loads it.
+const loadSource = async () => {
+  const currentLoadId = ++loadId;
+  try {
+    // ensure that `lottieAnimationContainer` is mounted
+    if (!lottieAnimationContainer.value) return;
+    if (!isVite) {
+      console.error(
+        "[Nuxt Lottie] You must use Vite to load animations by name",
+      );
+      return;
+    }
+
+    if (props.name) {
+      const selectedAnimation =
+        allAnimations[`${folderPath}/${props.name}.json`]?.default;
+
+      if (selectedAnimation) {
+        animationData = selectedAnimation;
+      } else {
+        // Check if autoFolderCreation is disabled and provide helpful error message
+        if (!autoFolderCreation) {
+          console.error(
+            `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json`,
+          );
+          console.warn(
+            `[Nuxt Lottie] Auto folder creation is disabled.
+Please ensure the folder exists at: ${folderPath}`,
+          );
+          console.warn(
+            `[Nuxt Lottie] Tip: You can enable auto folder creation by setting 'autoFolderCreation: true' in your nuxt.config.ts`,
+          );
+        } else {
+          console.error(
+            `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json. 
+Please ensure the file exists in the correct location.`,
+          );
+        }
+        return;
+      }
+    } else if (isEqual(props.data, {}) === false) {
+      // clone the animationData to prevent it from being mutated
+      animationData = cloneDeep(props.data);
+    } else if (props.link != "") {
+      // fetch the animation data from the url
+      try {
+        const response = await fetch(props.link);
+
+        // an error page (for example a JSON 404 body from Nitro) is not an animation
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const responseJSON = await response.json();
+
+        // a newer source was requested (or the component unmounted) meanwhile
+        if (currentLoadId !== loadId) return;
+
+        animationData = responseJSON;
+      } catch (error) {
+        if (currentLoadId !== loadId) return;
+        console.error(
+          `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`,
+          error,
+        );
+        return;
+      }
+    } else {
+      console.error(
+        "[Nuxt Lottie] You must provide either name, data or link prop",
+      );
+      return;
+    }
+
+    loadLottie();
+  } catch (error) {
+    console.error("[Nuxt Lottie] Failed to load the animation:", error);
+  }
+};
+
+// Source changes and loading-option changes made in the same tick (for example
+// `name` and `loop` together) are coalesced into a single load.
+let loadScheduled = false;
+let sourceChanged = false;
+const scheduleLoad = (fromSource: boolean) => {
+  if (fromSource) sourceChanged = true;
+  if (loadScheduled) return;
+  loadScheduled = true;
+  Promise.resolve().then(() => {
+    loadScheduled = false;
+    if (sourceChanged) {
+      sourceChanged = false;
+      loadSource();
+      return;
+    }
+    try {
+      loadLottie();
+    } catch (error) {
+      console.error("[Nuxt Lottie] Failed to load the animation:", error);
+    }
+  });
+};
+
+// Load the animation once it is mounted and whenever its source (name, data or
 // link) changes. Playback props such as pauseAnimation, speed and direction are
 // applied to the running animation by the watchers further down instead of
 // re-creating it from frame 0.
 watch(
   () => [lottieAnimationContainer.value, props.name, props.data, props.link],
-  async () => {
-    const currentLoadId = ++loadId;
-    try {
-      // ensure that `lottieAnimationContainer` is mounted
-      if (!lottieAnimationContainer.value) return;
-      if (!isVite) {
-        console.error(
-          "[Nuxt Lottie] You must use Vite to load animations by name",
-        );
-        return;
-      }
-
-      if (props.name) {
-        const selectedAnimation =
-          allAnimations[`${folderPath}/${props.name}.json`]?.default;
-
-        if (selectedAnimation) {
-          animationData = selectedAnimation;
-        } else {
-          // Check if autoFolderCreation is disabled and provide helpful error message
-          if (!autoFolderCreation) {
-            console.error(
-              `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json`,
-            );
-            console.warn(
-              `[Nuxt Lottie] Auto folder creation is disabled.
-Please ensure the folder exists at: ${folderPath}`,
-            );
-            console.warn(
-              `[Nuxt Lottie] Tip: You can enable auto folder creation by setting 'autoFolderCreation: true' in your nuxt.config.ts`,
-            );
-          } else {
-            console.error(
-              `[Nuxt Lottie] Lottie file not found: ${folderPath}/${props.name}.json. 
-Please ensure the file exists in the correct location.`,
-            );
-          }
-          return;
-        }
-      } else if (isEqual(props.data, {}) === false) {
-        // clone the animationData to prevent it from being mutated
-        animationData = cloneDeep(props.data);
-      } else if (props.link != "") {
-        // fetch the animation data from the url
-        try {
-          const response = await fetch(props.link);
-
-          // an error page (for example a JSON 404 body from Nitro) is not an animation
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const responseJSON = await response.json();
-
-          // a newer source was requested (or the component unmounted) meanwhile
-          if (currentLoadId !== loadId) return;
-
-          animationData = responseJSON;
-        } catch (error) {
-          if (currentLoadId !== loadId) return;
-          console.error(
-            `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`,
-            error,
-          );
-          return;
-        }
-      } else {
-        console.error(
-          "[Nuxt Lottie] You must provide either name, data or link prop",
-        );
-        return;
-      }
-
-      loadLottie();
-    } catch (error) {
-      console.error("[Nuxt Lottie] Error in watchEffect:", error);
-    }
-  },
+  () => scheduleLoad(true),
   // deep: a reactive `data` object that is mutated in place still reloads
-  { immediate: true, deep: true },
+  { deep: true },
 );
 
 const loadLottie = () => {
@@ -467,7 +494,7 @@ watch(
       props.delay,
       props.scale !== 1,
     ]),
-  () => loadLottie(),
+  () => scheduleLoad(false),
 );
 
 watch(
