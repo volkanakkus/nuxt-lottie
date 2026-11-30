@@ -200,6 +200,11 @@ Please ensure the file exists in the correct location.`,
         try {
           const response = await fetch(props.link);
 
+          // an error page (for example a JSON 404 body from Nitro) is not an animation
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
           const responseJSON = await response.json();
 
           // a newer source was requested (or the component unmounted) meanwhile
@@ -210,6 +215,7 @@ Please ensure the file exists in the correct location.`,
           if (currentLoadId !== loadId) return;
           console.error(
             `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`,
+            error,
           );
           return;
         }
