@@ -132,6 +132,9 @@ let animationData: any;
 let lottieAnimation: AnimationItem | null = null;
 let lottieDirection: AnimationDirection = 1;
 let delayTimer: ReturnType<typeof setTimeout> | null = null;
+// incremented on every source change, so a slow `link` response that arrives
+// after a newer source was requested is ignored
+let loadId = 0;
 
 const clearDelayTimer = () => {
   if (delayTimer) {
@@ -151,6 +154,7 @@ const allAnimations = animations as Record<string, { default: any }>;
 watch(
   () => [lottieAnimationContainer.value, props.name, props.data, props.link],
   async () => {
+    const currentLoadId = ++loadId;
     try {
       // ensure that `lottieAnimationContainer` is mounted
       if (!lottieAnimationContainer.value) return;
@@ -198,8 +202,12 @@ Please ensure the file exists in the correct location.`,
 
           const responseJSON = await response.json();
 
+          // a newer source was requested (or the component unmounted) meanwhile
+          if (currentLoadId !== loadId) return;
+
           animationData = responseJSON;
         } catch (error) {
+          if (currentLoadId !== loadId) return;
           console.error(
             `[Nuxt Lottie] Failed to fetch lottie animation from URL: ${props.link}`,
           );
@@ -470,6 +478,7 @@ watch(
 // lottie-web keeps every loaded animation in its global render loop until it is
 // destroyed, so tear it down (and any pending delay) when the component goes away
 onBeforeUnmount(() => {
+  loadId++;
   clearDelayTimer();
   lottieAnimation?.destroy();
   lottieAnimation = null;
