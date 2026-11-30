@@ -170,11 +170,29 @@ export default defineNuxtModule<ModuleOptions>({
         )
       : lottieFolder;
 
+    // A folder path that runs into a file cannot hold animations, and the glob
+    // plugin of older Vite versions fails the build on it (ENOTDIR), so the
+    // glob is left out in that case. A missing folder is still globbed.
+    let lottiePathIsBlocked = false;
+    try {
+      lottiePathIsBlocked = !(await fsp.stat(lottiePath)).isDirectory();
+    } catch (statError: any) {
+      lottiePathIsBlocked = statError?.code === "ENOTDIR";
+    }
+    if (lottiePathIsBlocked) {
+      logger.warn(
+        `The Lottie folder ${lottiePath} is not a directory, so the name prop cannot load animations.`
+      );
+    }
+    const animationsSource = lottiePathIsBlocked
+      ? "{}"
+      : `import.meta.glob(${JSON.stringify(`${globFolder}/**/*.json`)}, { eager: true })`;
+
     addTemplate({
       write: true,
       filename: "lottie-animations.ts",
       getContents: () => `
-        export const animations = import.meta.glob(${JSON.stringify(`${globFolder}/**/*.json`)}, { eager: true });
+        export const animations = ${animationsSource};
         export const folderPath = ${JSON.stringify(globFolder)};
         export const autoFolderCreation = ${shouldCreateFolder};
         export const defaults = ${JSON.stringify(options.defaults ?? {})};
