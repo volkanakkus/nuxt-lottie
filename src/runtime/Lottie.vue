@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, watchEffect } from "vue";
+import { ref, computed, watch, watchEffect, onBeforeUnmount } from "vue";
 import {
   animations,
   folderPath,
@@ -411,6 +411,14 @@ watch(
     }
   },
 );
+
+// lottie-web keeps every loaded animation in its global render loop until it is
+// destroyed, so tear it down (and any pending delay) when the component goes away
+onBeforeUnmount(() => {
+  clearDelayTimer();
+  lottieAnimation?.destroy();
+  lottieAnimation = null;
+});
 
 // method to play the animation
 const play = () => {
