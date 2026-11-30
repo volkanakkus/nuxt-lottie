@@ -7,7 +7,7 @@ import {
   addTemplate,
   addTypeTemplate,
 } from "@nuxt/kit";
-import { join } from "path";
+import { join, posix, relative } from "path";
 
 export interface LottieDefaults {
   loop?: boolean | number;
@@ -156,12 +156,26 @@ export default defineNuxtModule<ModuleOptions>({
       }
     }
 
+    // Vite resolves "/" globs from srcDir (its root). Webpack and rspack resolve
+    // them from rootDir, which differs from srcDir with the Nuxt 4 app/ layout,
+    // so the folder is prefixed with srcDir's path for those builders.
+    const resolvesGlobFromRootDir = /webpack|rspack/.test(
+      String(nuxt.options.builder)
+    );
+    const globFolder = resolvesGlobFromRootDir
+      ? posix.join(
+          "/",
+          relative(nuxt.options.rootDir, nuxt.options.srcDir).replace(/\\/g, "/"),
+          lottieFolder
+        )
+      : lottieFolder;
+
     addTemplate({
       write: true,
       filename: "lottie-animations.ts",
       getContents: () => `
-        export const animations = import.meta.glob(${JSON.stringify(`${lottieFolder}/**/*.json`)}, { eager: true });
-        export const folderPath = ${JSON.stringify(lottieFolder)};
+        export const animations = import.meta.glob(${JSON.stringify(`${globFolder}/**/*.json`)}, { eager: true });
+        export const folderPath = ${JSON.stringify(globFolder)};
         export const autoFolderCreation = ${shouldCreateFolder};
         export const defaults = ${JSON.stringify(options.defaults ?? {})};
       `,
