@@ -25,7 +25,7 @@ import type {
   AnimationItem,
   AnimationSegment,
   LottieProps,
-} from "../types";
+} from "./types";
 
 // Define the props
 const props = defineProps({

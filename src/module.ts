@@ -36,7 +36,7 @@ export interface ModuleOptions {
   defaults?: LottieDefaults;
 }
 
-export type * from "./types";
+export type * from "./runtime/types";
 
 /**
  * `lottieFolder` is relative to srcDir, and Vite only accepts globs that start
