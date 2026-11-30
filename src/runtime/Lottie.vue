@@ -128,6 +128,8 @@ const lottieAnimationContainer = ref<HTMLDivElement>();
 let animationData: any;
 let lottieAnimation: AnimationItem | null = null;
 let lottieDirection: AnimationDirection = 1;
+// true once a non-looping animation has played to its end
+let animationCompleted = false;
 let delayTimer: ReturnType<typeof setTimeout> | null = null;
 // incremented on every source change, so a slow `link` response that arrives
 // after a newer source was requested is ignored
@@ -295,6 +297,7 @@ const loadLottie = () => {
 
   // actually load the animation
   lottieAnimation = Lottie.loadAnimation(lottieAnimationConfig);
+  animationCompleted = false;
 
   if (!lottieAnimation) return;
 
@@ -351,6 +354,7 @@ const loadLottie = () => {
   });
 
   lottieAnimation.addEventListener("complete", () => {
+    animationCompleted = true;
     emits("onComplete");
   });
 
@@ -436,6 +440,14 @@ watch(
     if (lottieAnimation) {
       if (props.pauseAnimation) {
         lottieAnimation.pause();
+      } else if (animationCompleted) {
+        // a finished non-looping animation starts over instead of staying on
+        // its last frame
+        animationCompleted = false;
+        lottieAnimation.goToAndPlay(
+          lottieAnimation.playDirection < 0 ? lottieAnimation.totalFrames - 1 : 0,
+          true,
+        );
       } else {
         lottieAnimation.play();
       }
@@ -473,6 +485,14 @@ watch(
       lottieAnimation.setDirection(-1);
     } else if (direction === "forward" || direction === "normal") {
       lottieAnimation.setDirection(1);
+    } else {
+      return;
+    }
+    // a finished non-looping animation plays back in the new direction, which
+    // is what toggles such as a menu icon rely on
+    if (animationCompleted && !props.pauseAnimation && !props.playOnHover) {
+      animationCompleted = false;
+      lottieAnimation.play();
     }
   },
 );
