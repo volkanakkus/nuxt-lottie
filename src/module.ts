@@ -89,7 +89,7 @@ export default defineNuxtModule<ModuleOptions>({
       lottieFolder = lottieFolder.slice(0, -1);
     }
 
-    const lottiePath = `${nuxt.options.srcDir}${options.lottieFolder}`;
+    const lottiePath = join(nuxt.options.srcDir, lottieFolder);
 
     // Only attempt folder creation if autoFolderCreation is enabled and we're in SSR mode
     if (shouldCreateFolder && isSSR) {
