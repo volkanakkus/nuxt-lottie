@@ -131,6 +131,14 @@ const lottieAnimationContainer = ref<HTMLDivElement>();
 let animationData: any;
 let lottieAnimation: AnimationItem | null = null;
 let lottieDirection: AnimationDirection = 1;
+let delayTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearDelayTimer = () => {
+  if (delayTimer) {
+    clearTimeout(delayTimer);
+    delayTimer = null;
+  }
+};
 
 const isVite = (import.meta as any).env !== undefined;
 
@@ -211,7 +219,8 @@ const loadLottie = () => {
   // check if the animationData has been loaded
   if (!animationData) return;
 
-  // destroy the animation if it already exists
+  // destroy the animation if it already exists, together with its pending delay timer
+  clearDelayTimer();
   lottieAnimation?.destroy();
 
   // reset the lottieAnimation variable
@@ -269,14 +278,19 @@ const loadLottie = () => {
 
   if (!lottieAnimation) return;
 
-  setTimeout(() => {
+  const animation = lottieAnimation;
+  delayTimer = setTimeout(() => {
+    delayTimer = null;
+    // the animation was replaced or destroyed while waiting
+    if (animation !== lottieAnimation) return;
+
     // Respect pauseAnimation / playOnHover first
     if (props.pauseAnimation || props.playOnHover) {
-      lottieAnimation?.pause();
+      animation.pause();
     } else if (props.autoplay) {
-      lottieAnimation?.play();
+      animation.play();
     } else {
-      lottieAnimation?.pause();
+      animation.pause();
     }
 
     /**
