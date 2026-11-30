@@ -37,6 +37,20 @@ export interface ModuleOptions {
 
 export type * from "./types";
 
+/**
+ * `lottieFolder` is relative to srcDir, and Vite only accepts globs that start
+ * with "/" (the project root), so "assets/lottie", "./assets/lottie",
+ * "~/assets/lottie" and "@/assets/lottie/" all become "/assets/lottie".
+ */
+function normalizeLottieFolder(folder: string): string {
+  let normalized = folder.trim().replace(/\\/g, "/");
+  normalized = normalized.replace(/^[~@]\//, "/").replace(/^\.\//, "/");
+  if (!normalized.startsWith("/")) {
+    normalized = `/${normalized}`;
+  }
+  return normalized.replace(/\/+$/, "");
+}
+
 export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: "nuxt-lottie",
@@ -91,10 +105,7 @@ export default defineNuxtModule<ModuleOptions>({
       }
     }
 
-    let lottieFolder = `${options.lottieFolder}`;
-    if (lottieFolder.endsWith("/")) {
-      lottieFolder = lottieFolder.slice(0, -1);
-    }
+    const lottieFolder = normalizeLottieFolder(`${options.lottieFolder}`);
 
     const lottiePath = join(nuxt.options.srcDir, lottieFolder);
 
@@ -148,8 +159,8 @@ export default defineNuxtModule<ModuleOptions>({
       write: true,
       filename: "lottie-animations.ts",
       getContents: () => `
-        export const animations = import.meta.glob('${lottieFolder}/**/*.json', { eager: true });
-        export const folderPath = '${lottieFolder}';
+        export const animations = import.meta.glob(${JSON.stringify(`${lottieFolder}/**/*.json`)}, { eager: true });
+        export const folderPath = ${JSON.stringify(lottieFolder)};
         export const autoFolderCreation = ${shouldCreateFolder};
         export const defaults = ${JSON.stringify(options.defaults ?? {})};
       `,
