@@ -61,11 +61,18 @@ export default defineNuxtModule<ModuleOptions>({
       mode: "client",
     });
 
+    // Server-side counterpart of the client-only component above. `_raw` is the
+    // flag Nuxt itself sets on its ServerPlaceholder: without it Nuxt treats a
+    // `mode: "server"` component reached through `#components` (global
+    // registration, `<component :is="'Lottie'">`, MDC / @nuxt/content) as a
+    // server-component island and fetches `/__nuxt_island/*`, which breaks
+    // `nuxi generate`.
     addComponent({
       name: `${options.componentName}`,
       global: true,
       filePath: resolve("./runtime/LottieFallback.vue"),
       mode: "server",
+      _raw: true,
     });
 
     const logger = useLogger("nuxt-lottie");
