@@ -1,11 +1,5 @@
 <template>
-  <div
-    ref="lottieAnimationContainer"
-    class="lottie-animation-container"
-    :style="getCurrentStyle"
-    @mouseenter="hoverStarted"
-    @mouseleave="hoverEnded"
-  />
+  <div ref="lottieAnimationContainer" v-bind="containerBindings" />
 </template>
 
 <script setup lang="ts">
@@ -414,6 +408,17 @@ const hoverEnded = () => {
     lottieAnimation.pause();
   }
 };
+
+// Bound as one object (full props patch) instead of a static class and static
+// listeners: Nuxt 3.0's client-only wrapper mounts a placeholder <div> first and
+// then only patches the dynamic parts of the root, which dropped the container
+// class (and with it width, height and background) and the hover listeners.
+const containerBindings = computed(() => ({
+  class: "lottie-animation-container",
+  style: getCurrentStyle.value,
+  onMouseenter: hoverStarted,
+  onMouseleave: hoverEnded,
+}));
 
 // watch for changes in props.pauseAnimation
 watch(
