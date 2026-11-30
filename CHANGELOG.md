@@ -1,5 +1,50 @@
 # Changelog
 
+## v1.1.0
+
+[compare changes](https://github.com/volkanakkus/nuxt-lottie/compare/v1.0.9...v1.1.0)
+
+### 🚀 Enhancements
+
+- Add `#fallback` slot for SSR support ([#22](https://github.com/volkanakkus/nuxt-lottie/pull/22))
+- Support Nuxt 4 Kit while keeping Nuxt 3 support ([#26](https://github.com/volkanakkus/nuxt-lottie/pull/26))
+- Support `rendererSettings` in module defaults ([b72e6f7](https://github.com/volkanakkus/nuxt-lottie/commit/b72e6f7))
+
+### 🩹 Fixes
+
+- Keep the fallback server component out of Nuxt islands, which broke `nuxi generate` ([b907f24](https://github.com/volkanakkus/nuxt-lottie/commit/b907f24))
+- Keep class and style on the SSR placeholder ([fe39f51](https://github.com/volkanakkus/nuxt-lottie/commit/fe39f51))
+- Destroy the animation when the component unmounts ([d517ee9](https://github.com/volkanakkus/nuxt-lottie/commit/d517ee9))
+- Keep the animation visible during leave transitions ([9f3e21e](https://github.com/volkanakkus/nuxt-lottie/commit/9f3e21e))
+- Stop a stale delay timer from driving a newer animation ([6a626d4](https://github.com/volkanakkus/nuxt-lottie/commit/6a626d4))
+- Apply playback prop changes without recreating the animation ([81bcb8d](https://github.com/volkanakkus/nuxt-lottie/commit/81bcb8d))
+- Replay finished non-looping animations on direction and pause toggles ([459ab0f](https://github.com/volkanakkus/nuxt-lottie/commit/459ab0f))
+- Load once when the source and a loading option change together ([d84ecb8](https://github.com/volkanakkus/nuxt-lottie/commit/d84ecb8))
+- Ignore stale link responses ([295c5ec](https://github.com/volkanakkus/nuxt-lottie/commit/295c5ec))
+- Check the response status before loading a link ([fdca5fe](https://github.com/volkanakkus/nuxt-lottie/commit/fdca5fe))
+- Keep the module working when the lottie folder cannot be created ([cdb712f](https://github.com/volkanakkus/nuxt-lottie/commit/cdb712f))
+- Skip the animation glob when the lottie folder path is not a directory ([cb7e01c](https://github.com/volkanakkus/nuxt-lottie/commit/cb7e01c))
+- Normalize `lottieFolder` paths for the animation glob ([eff2cc5](https://github.com/volkanakkus/nuxt-lottie/commit/eff2cc5))
+- Resolve the lottie folder with the webpack and rspack builders ([07badc7](https://github.com/volkanakkus/nuxt-lottie/commit/07badc7))
+- Apply the container class and hover listeners on Nuxt 3.0 ([3287f00](https://github.com/volkanakkus/nuxt-lottie/commit/3287f00))
+- Ship the component prop types with the runtime ([b8b21b1](https://github.com/volkanakkus/nuxt-lottie/commit/b8b21b1))
+
+### 📖 Documentation
+
+- Document `#fallback` slot for SSR support ([3c3675b](https://github.com/volkanakkus/nuxt-lottie/commit/3c3675b))
+- Update README for folder paths, fallback timing and dev scripts ([485d1ce](https://github.com/volkanakkus/nuxt-lottie/commit/485d1ce))
+
+### ⚠️ Behavior changes
+
+- The package is ESM only now: the CommonJS build (`module.cjs`) is no longer shipped ([#26](https://github.com/volkanakkus/nuxt-lottie/pull/26)).
+- `pauseAnimation`, `speed`, `direction` and `playOnHover` now update the running animation instead of reloading it, so pausing keeps the current frame instead of jumping back to the first one.
+
+### ❤️ Contributors
+
+- [@volkanakkus](https://github.com/volkanakkus)
+- [@stijns96](https://github.com/volkanakkus/nuxt-lottie/pull/22)
+- [@gabrielstuff](https://github.com/volkanakkus/nuxt-lottie/pull/26)
+
 ## v1.0.9
 
 ### 🚀 Enhancements
