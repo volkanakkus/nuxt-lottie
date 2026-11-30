@@ -110,8 +110,12 @@ export default defineNuxtModule<ModuleOptions>({
           }
         }
       } catch (err) {
+        // A failed folder creation must not stop the module: the templates
+        // below are still needed for the data and link props to work.
+        let folderCreated = false;
         try {
           await fsp.mkdir(lottiePath, { recursive: true });
+          folderCreated = true;
           logger.ready(`Lottie folder created: ${lottiePath}`);
         } catch (mkdirError) {
           logger.error(
@@ -120,20 +124,21 @@ export default defineNuxtModule<ModuleOptions>({
           logger.info(
             "You can disable auto folder creation by setting 'autoFolderCreation: false' in your module options."
           );
-          return;
         }
 
-        try {
-          const readmePath = join(lottiePath, "README.md");
-          await fsp.writeFile(
-            readmePath,
-            "This directory is generated for Lottie files"
-          );
-        } catch (writeError) {
-          if (enableLogs) {
-            logger.error(
-              `Failed to write README.md at ${lottiePath}: ${writeError}`
+        if (folderCreated) {
+          try {
+            const readmePath = join(lottiePath, "README.md");
+            await fsp.writeFile(
+              readmePath,
+              "This directory is generated for Lottie files"
             );
+          } catch (writeError) {
+            if (enableLogs) {
+              logger.error(
+                `Failed to write README.md at ${lottiePath}: ${writeError}`
+              );
+            }
           }
         }
       }
