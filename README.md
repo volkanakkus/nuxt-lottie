@@ -20,7 +20,6 @@ Nuxt Lottie - Easily integrate Lottie animations into your Nuxt project.
 - 🛠️ Programmatic Control
 - ⚙️ Module-level Default Props
 - 🖼️ SSR Fallback Slot
-- 💚 Nuxt 4 Ready
 
 ## Quick Setup
 
@@ -341,4 +340,4 @@ npm run prepack
 [nuxt-src]: https://img.shields.io/badge/Nuxt-020420?logo=nuxt.js
 [nuxt-href]: https://nuxt.com
 
-This software is licensed under the [MIT License](./LICENSE) | @volkanakkus | Special thanks to [@megasanjay](https://github.com/megasanjay) 💚
+This software is licensed under the [MIT License](./LICENSE) | @volkanakkus 
